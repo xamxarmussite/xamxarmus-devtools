@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XAMXARMUS DevTools</title>
+<style>
+*{box-sizing:border-box}body{background:#0a1119;color:#edf6ff;font:16px system-ui;margin:6vh auto;padding:0 5%;max-width:880px}small{color:#62eaca;letter-spacing:3px}h1{font-size:clamp(40px,8vw,68px);margin:10px 0 24px;letter-spacing:-2px}nav{display:flex;flex-wrap:wrap;gap:7px}button,textarea{font:inherit;color:inherit;border:1px solid #334457;border-radius:12px;background:#172332;padding:11px 14px}button{cursor:pointer}button:hover{border-color:#62eaca}.on,#go{background:#62eaca;color:#091d20;font-weight:bold}section{margin:24px 0;background:#101b28;padding:20px;border-radius:20px}textarea{width:100%;background:#08101a;font:16px monospace;margin-bottom:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#8bf8da}img{max-width:100%}p{color:#aec0d3}
+</style><small>XAMXARMUS / 01</small><h1>DevTools</h1><nav></nav>
+<section><p id="hint"></p><textarea aria-label="Input" rows="5" spellcheck="false"></textarea>
+<div><button id="go"></button> <button id="rev"></button></div><pre aria-live="polite"></pre><button id="copy" hidden>Copy</button></section><p>Local processing · Data diproses dalam pelayar</p>
+<script type="module">
+import {convert,qr} from './tools.ts'
+const $=s=>document.querySelector(s),input=$('textarea'),out=$('pre'),copy=$('#copy')
+let i,version=0
+function clear(){version++;out.replaceChildren();copy.hidden=true;copy.textContent='Copy'}
+input.oninput=clear
+;['JSON','Base64','URL','UUID','Password','QR Code','Colour','Case','Words','Timestamp'].forEach((name,j)=>{
+ const b=document.createElement('button');b.textContent=name;$('nav').append(b)
+ b.onclick=()=>{clear();i=j;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b))
+ input.hidden=j===3||j===4;input.value=''
+ $('#hint').textContent=['{"hello":"world"}','UTF-8 ↔ Base64','Text ↔ URL component','UUID v4','24 random characters','Text or link','#12abef ↔ 18, 171, 239','Upper ↔ lower','Words separated by whitespace','Unix seconds ↔ 2026-01-01T00:00:00Z'][j]
+ $('#go').textContent=['Format','Encode','Encode','Generate','Generate','Generate','To RGB','Uppercase','Count','To UTC'][j]
+ const r=$('#rev');r.textContent=['Minify','Decode','Decode','','','','To HEX','Lowercase','','To Unix'][j];r.hidden=!r.textContent}
+ if(!j)b.click()
+})
+async function run(reverse){clear();const v=version
+ try{if(i===5){const img=new Image();img.alt='QR code';img.src=await qr(input.value);if(v===version)out.append(img)}
+ else{out.textContent=convert(i,input.value,reverse);copy.hidden=false}}
+ catch{if(v===version)out.textContent='Check input / Semak input'}}
+$('#go').onclick=()=>run(false);$('#rev').onclick=()=>run(true)
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Copied ✓'}catch{copy.textContent='Select text manually'}}
+</script></html>
